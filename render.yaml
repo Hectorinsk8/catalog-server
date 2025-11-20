@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: catalog-access-api
+    env: node
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: SHOPIFY_STORE
+        value: edd1d3-20.myshopify.com
+      - key: SHOPIFY_ACCESS_TOKEN
+        sync: false
+      - key: API_VERSION
+        value: 2024-10

@@ -1,0 +1,24 @@
+{
+  "name": "catalog-access-api",
+  "version": "1.0.0",
+  "description": "API para formulario de acceso al catálogo",
+  "main": "catalog-access-server.js",
+  "scripts": {
+    "start": "node catalog-access-server.js",
+    "dev": "node catalog-access-server.js"
+  },
+  "engines": {
+    "node": "18.x"
+  },
+  "keywords": [
+    "shopify",
+    "webhook"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "node-fetch": "^2.7.0"
+  }
+}
