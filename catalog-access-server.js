@@ -14,10 +14,10 @@ app.use(cors());
 app.use(express.json());
 
 // ========================================
-// CONFIGURACIÓN - USA VARIABLES DE ENTORNO
+// CONFIGURACIÓN - EDITA ESTOS VALORES
 // ========================================
 const CONFIG = {
-    shopifyStore: process.env.SHOPIFY_STORE,
+    shopifyStore: process.env.SHOPIFY_STORE || 'edd1d3-20.myshopify.com',
     shopifyAccessToken: process.env.SHOPIFY_ACCESS_TOKEN,
     apiVersion: process.env.API_VERSION || '2024-10',
     port: process.env.PORT || 3000
@@ -151,7 +151,7 @@ async function crearCliente({ firstName, lastName, email, phone, catalogo }) {
         }
     };
 
-    const response = await fetch(url, {
+    let response = await fetch(url, {
         method: 'POST',
         headers: {
             'X-Shopify-Access-Token': CONFIG.shopifyAccessToken,
@@ -160,7 +160,26 @@ async function crearCliente({ firstName, lastName, email, phone, catalogo }) {
         body: JSON.stringify(customerData)
     });
 
-    const data = await response.json();
+    let data = await response.json();
+    
+    // Si hay error de teléfono duplicado, intentar sin teléfono
+    if (!response.ok && data.errors && data.errors.phone) {
+        console.log('⚠️  Teléfono duplicado, reintentando sin teléfono...');
+        
+        // Remover el teléfono y reintentar
+        delete customerData.customer.phone;
+        
+        response = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'X-Shopify-Access-Token': CONFIG.shopifyAccessToken,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(customerData)
+        });
+        
+        data = await response.json();
+    }
     
     if (!response.ok) {
         const errorMsg = typeof data.errors === 'object' 
@@ -212,7 +231,7 @@ async function actualizarCliente(customerId, { firstName, lastName, phone, catal
         }
     };
 
-    const response = await fetch(url, {
+    let response = await fetch(url, {
         method: 'PUT',
         headers: {
             'X-Shopify-Access-Token': CONFIG.shopifyAccessToken,
@@ -221,7 +240,26 @@ async function actualizarCliente(customerId, { firstName, lastName, phone, catal
         body: JSON.stringify(updateData)
     });
 
-    const data = await response.json();
+    let data = await response.json();
+    
+    // Si hay error de teléfono duplicado, intentar sin teléfono
+    if (!response.ok && data.errors && data.errors.phone) {
+        console.log('⚠️  Teléfono duplicado en actualización, reintentando sin teléfono...');
+        
+        // Remover el teléfono y reintentar
+        delete updateData.customer.phone;
+        
+        response = await fetch(url, {
+            method: 'PUT',
+            headers: {
+                'X-Shopify-Access-Token': CONFIG.shopifyAccessToken,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(updateData)
+        });
+        
+        data = await response.json();
+    }
     
     if (!response.ok) {
         const errorMsg = typeof data.errors === 'object' 
